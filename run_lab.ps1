@@ -1,13 +1,19 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
     [string] $Server,
     [ValidateSet('Windows', 'Sql')]
     [string] $Authentication = 'Windows',
     [string] $Database = 'Northwind',
-    [string] $SqlFile = (Join-Path $PSScriptRoot 'labwork.sql'),
+    [string] $SqlFile,
+    [ValidateRange(0, 20)]
+    [int] $PauseSeconds = 0,
     [switch] $TrustServerCertificate
 )
+
+if ([string]::IsNullOrWhiteSpace($SqlFile)) {
+    $SqlFile = Join-Path $PSScriptRoot 'labwork.sql'
+}
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Data
@@ -59,6 +65,7 @@ try {
                 if ($table.Rows.Count -gt 0) {
                     Write-Host ("Пакет {0}, результат:" -f ($i + 1)) -ForegroundColor White
                     $table | Format-Table -AutoSize | Out-Host
+                    if ($PauseSeconds -gt 0) { Start-Sleep -Seconds $PauseSeconds }
                 }
             }
             Write-Host ("Пакет {0}: виконано." -f ($i + 1)) -ForegroundColor DarkGray
@@ -76,3 +83,4 @@ try {
     $plainPassword = $null
     if ($securePassword) { $securePassword.Dispose() }
 }
+

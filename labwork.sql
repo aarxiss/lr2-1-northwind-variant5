@@ -134,6 +134,15 @@ BEGIN CATCH
 END CATCH;
 GO
 
+SELECT
+    CONVERT(bit, CASE WHEN EXISTS
+        (SELECT 1 FROM dbo.Customers WHERE CustomerID = N'ZC005')
+        THEN 1 ELSE 0 END) AS TestCustomerRemains,
+    CONVERT(bit, CASE WHEN EXISTS
+        (SELECT 1 FROM dbo.CustomersLog WHERE CustomerID = N'ZC005')
+        THEN 1 ELSE 0 END) AS LogEntryRemains;
+GO
+
 /* 4. Представлення: товари з сумарною кількістю замовлень меншою за 200. */
 CREATE OR ALTER VIEW dbo.vw_ProductQuantityUnder200
 AS
